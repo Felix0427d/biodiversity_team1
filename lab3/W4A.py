@@ -23,6 +23,9 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+FIG_DIR = Path(__file__).resolve().parent / "W4A_Figures"
+FIG_DIR.mkdir(exist_ok=True)
+
 from lab2.W3A import read_mono, wav_path
 
 # Frame duration in milliseconds, overlap ratio (0 to 1), and RMS detection threshold
@@ -118,7 +121,7 @@ def plot_detection(x, fs, win_ms=WIN_MS, overlap=OVERLAP, threshold=THRESHOLD):
 
     # Save and display the graph
     fig.tight_layout()
-    plt.savefig("w4a_detection.png", dpi=150)
+    plt.savefig(FIG_DIR / "w4a_detection.png")
     plt.show()
 
 
