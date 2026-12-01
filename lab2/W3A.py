@@ -23,7 +23,7 @@ import matplotlib.pyplot as plt
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from lab1.wav_info import decode
 
-wav_path = Path(__file__).parent / ".." / "lab1" / "grive2.wav"
+wav_path = Path(__file__).parent / ".." / "lab1" / "sitelle torchepot.wav"
 
 
 def read_mono(path):

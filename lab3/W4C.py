@@ -17,9 +17,9 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from lab2.W3A import read_mono
+from lab2.W3A import read_mono, wav_path
 
-DEFAULT_AUDIO = ROOT_DIR / "Bird songs" / "mystère5.wav"
+DEFAULT_AUDIO = wav_path
 OUTPUT_DIR = Path(__file__).resolve().parent / "W4C_Figures"
 
 NPERSEG = 1024
