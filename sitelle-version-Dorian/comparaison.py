@@ -12,13 +12,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 # Racine du projet = dossier biodiversity_team1 (contient lab1, lab2, lab3)
-ROOT_DIR = Path(__file__).resolve().parent
+DIR = Path(__file__).resolve().parent
+ROOT_DIR = DIR.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from lab2.W3A import read_mono, wav_path
 
-FIG_DIR = ROOT_DIR / "Compare_Figures"
+FIG_DIR = Path(__file__).resolve().parent / "Compare_Figures"
 FIG_DIR.mkdir(exist_ok=True)
 
 # ----------------------------------------------------------------------------
