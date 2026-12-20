@@ -1,4 +1,4 @@
-The final comparison has two versions. The \emph{minimalist approach} compares a reference against a bank, whereas the \emph{maximalist approach} compares a selected pair using more descriptors. Both reuse the preceding analyses and neither has been validated as a general-purpose classifier.
+The final comparison has two versions. The \emph{minimalist approach} compares a reference against a bank, whereas the \emph{maximalist approach} compares a selected pair using more descriptors. Both remove DC and apply the 350--6,500~Hz Hann-windowed FIR before RMS detection and subsequent feature extraction. Neither has been validated as a general-purpose classifier.
 
 \subsection{Minimalist approach}
 \subsubsection{Event-level comparison}
@@ -7,7 +7,7 @@ The first stage detects events in \texttt{sitelle torchepot.wav} and \texttt{sit
 \projectfigure{../sitelle-version-felix/lab3/W4D_Figures/w4d_scores.png}{Minimalist event-level results: spectral correlations between target and reference events, and the target's autocorrelation and best-reference scores.}
 \projectfigure{../sitelle-version-felix/lab3/W4D_Figures/w4d_best_match.png}{The most highly correlated event pair and their spectra, from the saved minimalist comparison.}
 
-The saved results contain ten target events. Their best spectral correlations range from approximately 0.886 to 0.924, with a highest value of 0.924. These are pairwise feature similarities on this particular reference set, not species probabilities or an independent measurement of recognition accuracy.
+After filtering, the saved results contain ten target events. Their best spectral correlations range from approximately 0.886 to 0.924, with a highest value of 0.924. These are pairwise feature similarities on this particular reference set, not species probabilities or an independent measurement of recognition accuracy.
 
 \subsubsection{Comparison with the sound bank}
 The subsequent bank comparison uses \texttt{sitelle torchepot} as reference. For each recording, it selects the event with the greatest absolute peak amplitude and compares its dB spectrum with the selected reference event. Negative spectral correlations are clipped to zero.
@@ -22,15 +22,15 @@ The saved output reports the spectral and temporal scores separately and orders 
 \toprule
 Candidate & Spectrum & Motif & Rhythm & Temporal\\
 \midrule
-sitelle\_03 & 0.9090 & 0.6707 & 0.7304 & 0.7005\\
-grive & 0.4249 & 0.5051 & 0.1938 & 0.3495\\
-merle\_mono & 0.3431 & 0.4924 & 0.0000 & 0.2462\\
-merle & 0.3431 & 0.4924 & 0.0000 & 0.2462\\
-pigeon & 0.1858 & 0.4361 & 0.3574 & 0.3967\\
-pie & 0.2435 & 0.3287 & 0.0000 & 0.1643\\
-mésange charbonnière & 0.2010 & 0.3323 & 0.0802 & 0.2063\\
-mystère5 & 0.0000 & 0.5724 & 0.1132 & 0.3428\\
-pic vert & 0.0000 & 0.3662 & 0.1061 & 0.2361\\
+sitelle\_03 & 0.9091 & 0.6706 & 0.7306 & 0.7006\\
+grive & 0.4253 & 0.5042 & 0.1929 & 0.3485\\
+mystère5 & 0.3577 & 0.5753 & 0.1107 & 0.3430\\
+merle\_mono & 0.3443 & 0.4933 & 0.0000 & 0.2467\\
+merle & 0.3443 & 0.4933 & 0.0000 & 0.2467\\
+pigeon & 0.1456 & 0.4368 & 0.3399 & 0.3883\\
+pie & 0.2458 & 0.3286 & 0.0000 & 0.1643\\
+mésange charbonnière & 0.2023 & 0.3327 & 0.0809 & 0.2068\\
+pic vert & 0.0000 & 0.3669 & 0.1061 & 0.2365\\
 \bottomrule
 \end{tabular}
 \caption{Saved minimalist bank scores relative to \texttt{sitelle torchepot}. Temporal is the mean of motif and rhythm; values are rounded.}
@@ -43,7 +43,7 @@ pic vert & 0.0000 & 0.3662 & 0.1061 & 0.2361\\
 The other sitelle recording ranks first in this small bank. However, the two merle entries are stereo and mono versions of the same recording, not independent samples. Selecting only the loudest event can miss other informative calls, envelope matching can find accidental similarities, and the fixed frequency band may exclude relevant low-frequency sounds. The ranking is exploratory and does not establish a reliable identification rate.
 
 \subsection{Maximalist approach}
-This implementation compares two chosen WAV files. Each is converted to normalized mono, its mean is removed, and the second file is linearly interpolated to the reference sampling rate if needed. The code detects RMS segments, estimates pitch from 40~ms subwindows, measures note duration and rhythm, and computes an average spectrum over active frames. It also calculates pitch dispersion and the power-weighted spectral centroid and variance above 500~Hz.
+This implementation compares two chosen WAV files. Each is converted to normalized mono, DC-centred and FIR-filtered; the second file is linearly interpolated to the reference sampling rate if needed. The code detects RMS segments, estimates pitch from 40~ms subwindows, measures note duration and rhythm, and computes an average spectrum over active frames. It also calculates pitch dispersion and the power-weighted spectral centroid and variance between 500 and 6,500~Hz.
 
 Five component similarities are combined as percentages:
 \[
@@ -51,11 +51,11 @@ Five component similarities are combined as percentages:
    +0.25S_{\mathrm{variance}}+0.15S_{\mathrm{rhythm}}
    +0.15S_{\mathrm{duration}}.
 \]
-Spectral similarity is a clipped correlation of mean dB spectra. Pitch, rhythm and duration use relative differences; the variance component combines similarity of pitch and spectral standard deviations with internal weights of 0.6 and 0.4. The weights are design choices, not statistically learned or validated parameters. The displayed Gaussian curves are illustrations based on the computed means and standard deviations; they do not prove that the underlying measurements follow Gaussian distributions.
+Spectral similarity is a clipped correlation of mean dB spectra within the 350--6,500~Hz passband; excluding the stopbands avoids letting shared filter attenuation dominate this score. Pitch, rhythm and duration use relative differences; the variance component combines similarity of pitch and spectral standard deviations with internal weights of 0.6 and 0.4. The weights are design choices, not statistically learned or validated parameters. The displayed Gaussian curves are illustrations based on the computed means and standard deviations; they do not prove that the underlying measurements follow Gaussian distributions.
 
 \projectfigure{../sitelle-version-Dorian/Compare_Figures/comparison_result.png}{Saved maximalist example comparing the sitelle and pigeon recordings: RMS, envelope autocorrelation, average spectra and illustrative frequency-dispersion curves.}
 
-The saved pairwise example reports 39.5\% similarity for sitelle versus pigeon. In that plot, the displayed zero rhythm for the comparison corresponds to an unavailable rhythm estimate, not a measured period of zero. The implementation uses fallback scores for missing features and can use the full signal if no active spectrum frames are found; consequently, its global number must be interpreted alongside the component plots. Linear resampling without an explicit anti-aliasing filter is also a limitation when downsampling.
+The filtered pairwise example reports 27.3\% similarity for sitelle versus pigeon. The change from the earlier 39.5\% also reflects restricting the spectral correlation to the passband, so it cannot be attributed to filtering alone. In the plot, a zero rhythm value corresponds to an unavailable rhythm estimate, not a measured period of zero. The implementation still uses fallback scores for some missing features; it now reports an error if no events are detected. Its global number must be interpreted alongside the component plots. Linear resampling does not implement a dedicated anti-aliasing resampler.
 
 \subsection{Comparison and limitations}
 The minimalist design offers separate spectral and temporal scores for a bank, making conflicting evidence visible; it is sensitive to event choice and fixed analysis settings. The maximalist design summarizes more descriptors in one weighted pairwise score, but its result depends on hand-selected weights and on how missing measurements are handled. Their numbers are not directly comparable because their features, aggregation and inputs differ.

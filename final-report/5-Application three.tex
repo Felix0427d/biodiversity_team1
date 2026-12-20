@@ -1,5 +1,13 @@
 \subsection{W4-A: event detection in time}
-The time-domain detector removes the mean, divides the mono signal into 30~ms frames and advances by 25\% of the window, approximately 7.5~ms. Thus the overlap is approximately 22.5~ms, not 7.5~ms. For each frame of $L$ samples it computes
+After mono conversion and removal of the signal mean, we apply a finite impulse response (FIR) band-pass filter before detection. The filter uses 1,025 coefficients designed by windowing the difference of two ideal low-pass responses with a Hann window. Its nominal cutoff frequencies are 350 and 6,500~Hz, a deliberately broad compromise that includes the main low-frequency pigeon call and the higher-frequency sitelle calls. This filter-design window is distinct from the 1,024-sample Hann window used in the STFT.
+
+The symmetric FIR is applied by convolution; its 512-sample group delay is compensated when extracting the output, so the offline result retains the input length and time alignment. The operation implicitly pads the signal with zeros at its ends, so edge samples can be affected by transients. For real-time use, the causal filter would instead introduce a delay of approximately 11.6~ms at 44,100~Hz.
+
+\projectfigure{graphs/fir_response.png}{Magnitude response of the 1,025-tap FIR filter at the two sample rates used for the sitelle recordings. Dashed lines mark the nominal cutoff frequencies.}
+
+At 44,100~Hz, the measured gain is approximately $-74$~dB at 100~Hz, 0~dB at 500 and 3,000~Hz, $-6$~dB at each nominal cutoff, and $-120$~dB at 8,000~Hz. The transitions are gradual, not ideal brick-wall cutoffs. The filter preserves approximately 99.93\% of the DC-centred sitelle signal energy and 94.10\% of the pigeon signal energy in these recordings. This does not establish an optimal band for all species or environments.
+
+The filtered signal is divided into 30~ms frames, advancing by 25\% of the window, approximately 7.5~ms. Thus the overlap is approximately 22.5~ms, not 7.5~ms. For each frame of $L$ samples it computes
 \[
  \mathrm{peak}=\max_n |x[n]|,\quad
  \mathrm{RMS}=\sqrt{\frac{1}{L}\sum_n x[n]^2},\quad
@@ -7,9 +15,9 @@ The time-domain detector removes the mean, divides the mono signal into 30~ms fr
 \]
 Peak responds quickly but is sensitive to isolated samples. Energy emphasizes strong frames and depends on frame length. RMS remains on the normalized amplitude scale and is less sensitive to an isolated peak. Consecutive frame centres with RMS at least 0.05 are grouped into candidate intervals; boundaries are frame-centre approximations rather than exact physical note boundaries.
 
-\projectfigure{../lab1-3/lab3/W4A_Figures/w4a_detection.png}{Current sitelle waveform and its peak, RMS and short-time energy. Orange regions are the RMS-threshold detections.}
+\projectfigure{../lab1-3/lab3/W4A_Figures/w4a_detection.png}{Filtered sitelle waveform and its peak, RMS and short-time energy. Orange regions are the RMS-threshold detections.}
 
-For the current sitelle figure the detector highlights ten prominent events. The earlier course notes reported 16 segments for the 11.459~s recording, using the same nominal threshold. The threshold was selected by visual inspection, not by a general optimization study. Background level, gain, distance and interfering sounds can cause missed detections or false positives; activity alone does not demonstrate that a bird is singing.
+With the same 0.05 threshold, the detector highlights ten events in the sitelle recording both before and after filtering; the pigeon recording changes from 19 to 17 segments. The earlier course notes reported 16 segments for the different 11.459~s recording without this filter. The retained threshold is an initial empirical setting, not a validated optimum after filtering. Background level, gain, distance and interfering sounds can cause missed detections or false positives; activity alone does not demonstrate that a bird is singing.
 
 \subsection{W4-B: pitch and rhythm by autocorrelation}
 Autocorrelation measures similarity between a signal and a delayed version of itself. A periodic waveform can produce a peak at its period $T_0$, giving an estimated pitch $f_0=1/T_0$. The implementation searches above 500~Hz, requires a sufficiently strong local peak and refines its lag by interpolation. To study repetition of notes rather than individual waveform cycles, it smooths the absolute-amplitude envelope and searches its autocorrelation for periods between 0.2 and 1.5~s.
@@ -21,7 +29,7 @@ Autocorrelation measures similarity between a signal and a delayed version of it
 The plotted pitch example gives approximately 3,197~Hz and the plotted sequence C gives a period of about 0.552~s. The plot for sequence B has no qualifying rhythm peak. Short windows, changing pitch, multiple sources and noise can alter the result or prevent a reliable estimate. The noise study uses simulated noise and a specific reference estimate; it is not a general accuracy evaluation.
 
 \subsection{W4-C: detection in a spectrogram}
-The spectrogram detector is a separate, band-specific method. After mono conversion and DC removal it uses a 1,024-sample Hann window, a 1,024-point FFT and 75\% overlap. At 44,100~Hz these correspond to 23.2~ms windows, 5.8~ms hops and 43.1~Hz bin spacing. For each bin between 350 and 650~Hz, the median level over time estimates its background. A frame is active if at least three bins are both 8~dB above their respective medians and above $-90$~dB. Gaps of up to approximately 80~ms are merged and events shorter than approximately 40~ms are discarded.
+The spectrogram detector is a separate, band-specific method; unlike the RMS and comparison pipelines, it retains its original unfiltered input for this parameter study. After mono conversion and DC removal it uses a 1,024-sample Hann window, a 1,024-point FFT and 75\% overlap. At 44,100~Hz these correspond to 23.2~ms windows, 5.8~ms hops and 43.1~Hz bin spacing. For each bin between 350 and 650~Hz, the median level over time estimates its background. A frame is active if at least three bins are both 8~dB above their respective medians and above $-90$~dB. Gaps of up to approximately 80~ms are merged and events shorter than approximately 40~ms are discarded.
 
 This band was chosen for the visible low-frequency call in \texttt{mystère5.wav}; it is not a universal birdsong band. Running the existing detector on that 47.390~s file yields 18 candidate segments overall. Thirteen form the main group from 4.258 to 12.135~s, with individual durations of approximately 0.18--0.67~s and dominant in-band frequencies around 431--560~Hz. Five shorter candidates occur later. Listening notes suggest a pigeon for the main call, but the code does not identify a species, and the later candidates have not been independently validated.
 

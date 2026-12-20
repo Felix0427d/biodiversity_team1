@@ -25,18 +25,18 @@ This combines channel information without the gain increase of an unscaled sum. 
 For plotting and analysis, the samples are normalized by the full-scale amplitude. Unsigned 8-bit samples are first centred by subtracting 128. This makes the amplitude of different PCM files easier to compare, although recording gain still affects detection.
 
 \subsection{W1-C: system flow and testable statements}
-Figure~\ref{fig:flow} summarizes the features investigated across the project; it is a conceptual overview, not a claim that every final implementation uses all branches. We initially proposed to trigger analysis when an amplitude change exceeded a threshold, then compare the event with a sound bank by correlation in time or frequency. The implemented temporal detector instead thresholds frame RMS.
+Figure~\ref{fig:flow} summarizes the temporal detection and comparison pipeline. We initially proposed to trigger analysis when an amplitude change exceeded a threshold, then compare the event with a sound bank by correlation in time or frequency. The implemented temporal detector filters the mono, DC-centred signal and thresholds its frame RMS. The W4-C spectrogram detector remains a separate analysis.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{graphs/block_diagram.png}
-\caption{Conceptual processing chain: preprocessing, feature extraction, detection and comparison. The branches are alternatives or components used by different prototypes.}
+\caption{Temporal processing chain: mono conversion, DC removal, FIR filtering, RMS detection and comparison. The feature branches are used differently by the two prototypes.}
 \label{fig:flow}
 \end{figure}
 
 The two functions can be tested independently:
 \begin{enumerate}
-  \item \textbf{Event detection:} for a normalized mono signal, return the start and end times of contiguous frames whose RMS is at least 0.05, using 30~ms frames and 75\% overlap. Compare the returned intervals with manually annotated events.
+  \item \textbf{Event detection:} for a normalized mono signal, remove DC, apply the 350--6,500~Hz FIR filter, and return intervals of consecutive frames whose RMS is at least 0.05, using 30~ms frames and 75\% overlap. Compare the intervals with manually annotated events.
   \item \textbf{Reference similarity:} for a detected event and a reference event, compute the Pearson correlation of their dB spectra on a common 1,500--6,500~Hz grid. Check identical spectra and known contrasting spectra separately; a score is not a species label.
 \end{enumerate}
 An unsupported claim to avoid is that the system detects every bird or identifies species with 100\% accuracy. Quiet or distant calls can fall below threshold, other sounds can trigger it, and songs vary within a species and with recording conditions.
