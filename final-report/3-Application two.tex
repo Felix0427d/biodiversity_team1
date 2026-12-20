@@ -16,7 +16,7 @@ The positive frequencies extend to the Nyquist frequency $F_s/2$. The linear amp
 \projectfigure{../lab1-3/lab2/spectrum_dB.png}{Spectrum of \texttt{sitelle torchepot.wav} on a decibel scale, showing weaker frequency components.}
 \projectfigure{../lab1-3/lab2/window_comparison_zoom.png}{Comparison of rectangular, Hann, Hamming and Blackman windows around the dominant spectral region of \texttt{sitelle torchepot.wav}.}
 
-The rectangular window leaves the frame edges unchanged and can produce stronger spectral leakage. Hann, Hamming and Blackman windows reduce the signal at the edges. They reduce leakage but also change peak width \cite{hann}. We selected the Hann window as a practical compromise.
+The rectangular window leaves the frame edges unchanged and can produce stronger spectral leakage. Hann, Hamming and Blackman windows reduce the signal at the edges. They reduce leakage but also change peak width. We selected the Hann window as a practical compromise.
 
 \subsection{W3-C: short-time Fourier transform}
 With the short-time Fourier transform (STFT), we divide a signal into overlapping frames, apply a window and calculate an FFT for each frame. The resulting spectrogram displays time, frequency and amplitude together. For a window length $L$, FFT length $N_{\mathrm{FFT}}$ and overlap fraction $p$, the frame hop is approximately $L(1-p)$ samples and the frequency-bin spacing is $F_s/N_{\mathrm{FFT}}$.
