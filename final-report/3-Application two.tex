@@ -1,0 +1,33 @@
+\subsection{W3-A: waveform}
+The waveform associates each normalized sample $x[n]$ with a time $t_n=n/F_s$. The reader decodes PCM samples, averages channels where necessary and returns the signal and its metadata. Plotting amplitude against time reveals event locations, durations and relative levels, but cannot distinguish frequencies by itself.
+
+\projectfigure{../lab1-3/lab2/waveform.png}{Normalized waveform of the current sitelle recording, after averaging its two channels.}
+
+The current sitelle plot contains ten prominent calls in three groups, separated by weaker activity. The peak is below full scale in the plotted mono signal; this alone cannot prove that the original channels were never clipped. In the earlier 11.459~s course recording, the notes described a peak near 0.6 and approximately ten acoustic events. These historical observations do not describe the sitelle figure.
+
+\subsection{W3-B: Fourier spectrum}
+For global frequency analysis, the signal mean is removed and a window is applied before the real-valued FFT. A one-sided amplitude spectrum is normalized by the window sum; its decibel representation is
+\[
+ A_{\mathrm{dB}}(f)=20\log_{10}\!\left(A(f)+\varepsilon\right).
+\]
+The positive frequencies extend to the Nyquist frequency $F_s/2$. Linear amplitude emphasizes the strongest components, while the logarithmic plot makes weaker ones easier to see. Neither representation shows when a component occurs, and a peak alone cannot establish its species or its harmonic relationship to another peak.
+
+\projectfigure{../lab1-3/lab2/linear_spectrum.png}{Linear amplitude spectrum of the current sitelle recording; the strongest energy is concentrated around 3~kHz.}
+\projectfigure{../lab1-3/lab2/spectrum_dB.png}{The same current sitelle spectrum on a decibel scale, showing weaker frequency components.}
+\projectfigure{../lab1-3/lab2/window_comparison_zoom.png}{Comparison of rectangular, Hann, Hamming and Blackman windows around the dominant sitelle spectral region.}
+
+The rectangular window leaves the frame edges unchanged and can produce stronger spectral leakage. Hann, Hamming and Blackman taper the edges, trading leakage suppression against peak width \cite{hann}. We selected Hann as a practical compromise. The original course notes used the full 252,672-sample record without zero-padding, giving a bin spacing of approximately $22{,}050/252{,}672=0.0873$~Hz. They reported a dominant component near 2,574~Hz and a linear amplitude near 0.009 for that earlier record. These numbers must not be read from the current sitelle plots.
+
+\subsection{W3-C: short-time Fourier transform}
+The short-time Fourier transform (STFT) divides a signal into overlapping windowed frames and computes an FFT for each frame. Its spectrogram displays time, frequency and amplitude together. For a window length $L$, FFT length $N_{\mathrm{FFT}}$ and overlap fraction $p$, the frame hop is approximately $L(1-p)$ samples and the frequency-bin spacing is $F_s/N_{\mathrm{FFT}}$.
+
+Increasing the window length improves the ability to separate nearby frequencies but spreads short events over more time. Increasing FFT length by zero-padding produces more closely spaced display bins, not additional information or better intrinsic frequency resolution. Increasing overlap provides more time samples at higher computational cost. The Hann window reduces leakage. The W3-C study compares these effects with window lengths 128, 512, 1,024 and 2,048 samples, FFT lengths 512, 2,048 and 8,192 at fixed 512-sample windows, and overlaps of 0, 50 and 75\%.
+
+The chosen STFT uses a 1,024-sample Hann window, a 1,024-point FFT and 75\% overlap. At 22,050~Hz this gives a 46.4~ms window and 21.5~Hz bin spacing. At the sitelle recording's 44,100~Hz, the same sample counts give 23.2~ms and 43.1~Hz, with a 5.8~ms hop. Thus durations expressed in samples cannot be compared without also specifying $F_s$.
+
+\projectfigure{../lab1-3/lab2/spectrogram.png}{Waveform and spectrogram of the current sitelle recording. The repeated descending traces are concentrated around a few kilohertz.}
+\projectfigure{../lab1-3/lab2/stft_window_length.png}{Effect of STFT window length on the current sitelle time--frequency representation.}
+\projectfigure{../lab1-3/lab2/stft_dft_length.png}{Effect of FFT length at fixed window length: zero-padding densifies the frequency grid without adding information.}
+\projectfigure{../lab1-3/lab2/stft_overlap.png}{Effect of STFT overlap on the spacing of time frames.}
+
+In the original course notes, the earlier 22,050~Hz recording contained groups of calls around 1.6--3.0~s, short notes around 4.5--6.5~s and longer notes around 7.0--10.5~s. Descending frequency sweeps were also reported. Those timings are observations of the earlier recording, not the current sitelle spectrogram.

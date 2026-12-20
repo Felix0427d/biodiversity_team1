@@ -1,0 +1,54 @@
+\subsection{W1-B: WAV inspection and mono handling}
+A WAV file contains a sample rate $F_s$, sample width, channel count and number of frames. A frame contains one sample per channel. Its duration is $N/F_s$, where $N$ is the number of frames. We inspected WAV metadata with Python's \texttt{wave} module and confirmed the initial information with the file explorer \cite{pythonwave}. Table~\ref{tab:recordings} distinguishes the original notes from recordings currently available.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lrrrrr}
+\toprule
+Recording & $F_s$ (Hz) & Bits & Channels & Frames & Duration (s)\\
+\midrule
+Original notes & 22,050 & 8 & 1 & 252,672 & 11.459\\
+Current sitelle & 44,100 & 16 & 2 & 638,976 & 14.489\\
+Mystery 5 & 44,100 & 16 & 1 & 2,089,914 & 47.390\\
+\bottomrule
+\end{tabular}
+\caption{Recording metadata. The first row is transcribed from the original course notes; the other rows were checked against the current WAV files.}
+\label{tab:recordings}
+\end{table}
+
+Already-mono audio is kept as one channel. For multiple channels, the implementation averages the simultaneous samples:
+\[
+ x_{\mathrm{mono}}[n]=\frac{1}{C}\sum_{c=1}^{C}x_c[n].
+\]
+This combines channel information without the gain increase of an unscaled sum. It preserves the sampling rate but removes spatial information. Phase differences can attenuate or cancel components, so separate-channel analysis would be preferable if spatial information or preservation of every component were essential. Averaging may produce fractional sample values; it does not by itself guarantee preservation of the original bit depth after a file is written.
+
+For plotting and analysis, the samples are normalized by the full-scale amplitude. Unsigned 8-bit samples are first centred by subtracting 128. This makes the amplitude of different PCM files easier to compare, although recording gain still affects detection.
+
+\subsection{W1-C: system flow and testable statements}
+Figure~\ref{fig:flow} summarizes the features investigated across the project; it is a conceptual overview, not a claim that every final implementation uses all branches. We initially proposed to trigger analysis when an amplitude change exceeded a threshold, then compare the event with a sound bank by correlation in time or frequency. The implemented temporal detector instead thresholds frame RMS.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{graphs/block_diagram.png}
+\caption{Conceptual processing chain: preprocessing, feature extraction, detection and comparison. The branches are alternatives or components used by different prototypes.}
+\label{fig:flow}
+\end{figure}
+
+The two functions can be tested independently:
+\begin{enumerate}
+  \item \textbf{Event detection:} for a normalized mono signal, return the start and end times of contiguous frames whose RMS is at least 0.05, using 30~ms frames and 75\% overlap. Compare the returned intervals with manually annotated events.
+  \item \textbf{Reference similarity:} for a detected event and a reference event, compute the Pearson correlation of their dB spectra on a common 1,500--6,500~Hz grid. Check identical spectra and known contrasting spectra separately; a score is not a species label.
+\end{enumerate}
+An unsupported claim to avoid is that the system detects every bird or identifies species with 100\% accuracy. Quiet or distant calls can fall below threshold, other sounds can trigger it, and songs vary within a species and with recording conditions.
+
+\subsection{W2-B: processing plan and organization}
+After studying birdsong characteristics, the team retained the initial flow: inspect and normalize audio, detect events, characterize frequency and timing, then compare with references. The project was organized as six paired classroom and independent-work sessions:
+\begin{enumerate}
+  \item Form the team, define the project and become familiar with birdsongs.
+  \item Characterize the recordings in the sound bank.
+  \item Study correlation and develop a first implementation.
+  \item Implement and test the complete processing workflow.
+  \item Write the report.
+  \item Prepare the oral presentation and examination.
+\end{enumerate}
+This was a working plan, rather than a validated claim that all six activities occurred exactly as scheduled.

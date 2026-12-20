@@ -1,0 +1,14 @@
+The project developed a sequence of tools for reading WAV files, converting to mono, visualizing waveforms and spectra, detecting activity and comparing birdsong features. Time-domain RMS detection provided candidate intervals, autocorrelation described periodicity and rhythm, and the spectrogram exposed frequency changes that a global FFT could not locate in time.
+
+The two final prototypes illustrate complementary designs: the minimalist approach reports separate spectral and temporal similarities across a bank, while the maximalist approach combines five descriptors for a pair of recordings. The saved sitelle comparison is encouraging as an illustration, but it does not establish a species-recognition accuracy. Results depend on the input recording, detection threshold, frequency band, noise, reference selection and chosen score aggregation.
+
+Further work should use independently labelled recordings from multiple individuals and environments, separate training and test data, and report precision, recall and a confusion matrix. Adaptive detection, robust treatment of missing features, anti-aliased resampling and a broader reference bank would make the system more suitable for biodiversity monitoring.
+
+\begin{thebibliography}{9}
+\bibitem{pythonwave} Python Software Foundation, ``\texttt{wave} --- Read and write WAV files,'' \url{https://docs.python.org/3/library/wave.html}.
+\bibitem{hann} SciPy, ``Hann window,'' \url{https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.windows.hann.html}.
+\bibitem{scipy} SciPy, ``Signal processing,'' \url{https://docs.scipy.org/doc/scipy/reference/signal.html}.
+\bibitem{mgeier} M. Geier, ``Audio files with wave,'' \url{https://nbviewer.org/github/mgeier/python-audio/blob/master/audio-files/audio-files-with-wave.ipynb}.
+\bibitem{wavio} W. Weckesser, ``wavio,'' \url{https://github.com/WarrenWeckesser/wavio}.
+\bibitem{project} Team 1, ``Biodiversity monitoring project: source code,'' \url{https://github.com/Felix0427d/biodiversity_team1}.
+\end{thebibliography}

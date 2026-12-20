@@ -1,20 +1,12 @@
-"""
-    Step 1 - Influence of the STFT parameters (Question 2):
-        stft_window_length.png : 4 window lengths (L = Lwin), same color scale
-        stft_dft_length.png    : DFT length L with a fixed window length (zero-padding)
-        stft_overlap.png       : 3 overlaps, zoom on a train of short notes
-
-    Step 2 - Final spectrogram using the selected parameters (Questions 3 and 4):
-        spectrogram.png : waveform + spectrogram (dB), 0 to Nyquist
-"""
-
 import sys
+from pathlib import Path
 
 import numpy as np
 import matplotlib.pyplot as plt
 
 from W3A import read_mono, wav_path
 
+FIG_DIR = Path(__file__).resolve().parent
 NPERSEG = 1024        # Window length Lwin in samples (duration = NPERSEG / Fs)
 N_FFT = None          # DFT length L; None = NPERSEG (no zero-padding)
 OVERLAP = 0.75        # [1]: 75 % overlap is a typical choice in audio processing
@@ -91,7 +83,7 @@ def plot_window_length_study(x, fs):
     fig.suptitle("Influence of the window length (periodic Hann, 75 % overlap)")
     fig.tight_layout()
     fig.colorbar(im, ax=axes, label="Amplitude (dB, ref. 1)", shrink=0.9)
-    fig.savefig("lab2/stft_window_length.png", dpi=150)
+    fig.savefig(FIG_DIR / "stft_window_length.png", dpi=150)
 
 
 def plot_dft_length_study(x, fs, nperseg=512, t_start=4.3, t_end=6.8):
@@ -114,7 +106,7 @@ def plot_dft_length_study(x, fs, nperseg=512, t_start=4.3, t_end=6.8):
     fig.suptitle(f"Influence of the DFT length L (Lwin = {nperseg}, 75 % overlap)")
     fig.tight_layout()
     fig.colorbar(im, ax=axes, label="Amplitude (dB, ref. 1)", shrink=0.9)
-    fig.savefig("lab2/stft_dft_length.png", dpi=150)
+    fig.savefig(FIG_DIR / "stft_dft_length.png", dpi=150)
 
 
 def plot_overlap_study(x, fs, t_start=4.3, t_end=6.8):
@@ -138,7 +130,7 @@ def plot_overlap_study(x, fs, t_start=4.3, t_end=6.8):
     fig.suptitle(f"Influence of the overlap (periodic Hann, Lwin = {NPERSEG})")
     fig.tight_layout()
     fig.colorbar(im, ax=axes, label="Amplitude (dB, ref. 1)", shrink=0.9)
-    fig.savefig("lab2/stft_overlap.png", dpi=150)
+    fig.savefig(FIG_DIR / "stft_overlap.png", dpi=150)
 
 
 def plot_spectrogram(x, fs):
@@ -166,7 +158,7 @@ def plot_spectrogram(x, fs):
 
     fig.tight_layout()
     fig.colorbar(im, ax=[ax1, ax2], label="Amplitude (dB, ref. 1)", pad=0.01)
-    fig.savefig("lab2/spectrogram.png", dpi=150)
+    fig.savefig(FIG_DIR / "spectrogram.png", dpi=150)
 
 if __name__ == "__main__":
     path = sys.argv[1] if len(sys.argv) > 1 else wav_path

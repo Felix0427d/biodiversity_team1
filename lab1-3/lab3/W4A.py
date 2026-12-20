@@ -1,24 +1,10 @@
 
-"""
-W4A - Sliding-frame analysis and feature extraction on audio signals
-
-Reuses read_mono() and wav_path from lab2/W3A.py.
-
-Steps:
-1. Load the audio signal and sampling frequency using read_mono() and wav_path
-2. Remove DC offset and slice the signal into overlapping sliding frames (WIN_MS, OVERLAP)
-3. Compute frame-level features (peak amplitude, RMS, and short-time energy)
-4. Detect active segments using a threshold on the RMS feature
-5. Plot the waveform, features, and detected segments, then save the figure
-"""
-
 import sys
 from pathlib import Path
 
 import numpy as np
 import matplotlib.pyplot as plt
 
-# Ensure project root is on sys.path so lab2 can be imported when run directly
 ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))

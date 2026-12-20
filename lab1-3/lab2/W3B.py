@@ -1,17 +1,3 @@
-"""
-W3B - Frequency-domain analysis of a WAV file (amplitude vs frequency, FFT)
-
-Reuses read_mono() from W3A.py (reading, mono conversion, normalization [-1, 1]).
-
-Produces:
-    Step 1 - Parameter comparison (Question 2):
-        window_comparison_zoom.png : 4 windows, zoom around the dominant peak
-
-    Step 2 - Final spectra using the selected parameters (Question 3):
-        linear_spectrum.png : amplitude (linear) vs frequency, from 0 to Nyquist
-        spectrum_dB.png     : amplitude (dB) vs frequency, from 0 to Nyquist
-"""
-
 import sys
 from pathlib import Path
 
@@ -21,9 +7,7 @@ import matplotlib.pyplot as plt
 from W3A import read_mono, wav_path
 
 
-# ---------------------------------------------------------------------------
-# Selected FFT parameters (see justification in the report)
-# ---------------------------------------------------------------------------
+FIG_DIR = Path(__file__).resolve().parent
 WINDOW = "hann"       # Window applied to the signal before the FFT
 N_FFT = None          # None = signal length (no zero-padding)
 REMOVE_DC = True      # Removes the mean value (DC component)
@@ -97,7 +81,7 @@ def plot_spectra(path):
     plt.xlim(0, nyq)
     plt.grid(alpha=0.3)
     plt.tight_layout()
-    plt.savefig("lab2/linear_spectrum.png", dpi=150)
+    plt.savefig(FIG_DIR / "linear_spectrum.png", dpi=150)
 
     # --- 2) Amplitude in dB vs frequency ------------------------------------
     plt.figure(figsize=(12, 4))
@@ -108,7 +92,7 @@ def plot_spectra(path):
     plt.xlim(0, nyq)
     plt.grid(alpha=0.3)
     plt.tight_layout()
-    plt.savefig("lab2/spectrum_dB.png", dpi=150)
+    plt.savefig(FIG_DIR / "spectrum_dB.png", dpi=150)
 
     return x, fs
 
@@ -153,7 +137,7 @@ def plot_window_study(x, fs):
 
     fig.suptitle(f"Zoom around the dominant peak ({f_peak:.0f} Hz) - ±{half} Hz")
     fig.tight_layout()
-    fig.savefig("lab2/window_comparison_zoom.png", dpi=150)
+    fig.savefig(FIG_DIR / "window_comparison_zoom.png", dpi=150)
 
 if __name__ == "__main__":
     path = sys.argv[1] if len(sys.argv) > 1 else wav_path

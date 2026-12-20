@@ -1,0 +1,37 @@
+\subsection{W4-A: event detection in time}
+The time-domain detector removes the mean, divides the mono signal into 30~ms frames and advances by 25\% of the window, approximately 7.5~ms. Thus the overlap is approximately 22.5~ms, not 7.5~ms. For each frame of $L$ samples it computes
+\[
+ \mathrm{peak}=\max_n |x[n]|,\quad
+ \mathrm{RMS}=\sqrt{\frac{1}{L}\sum_n x[n]^2},\quad
+ E=\sum_n x[n]^2.
+\]
+Peak responds quickly but is sensitive to isolated samples. Energy emphasizes strong frames and depends on frame length. RMS remains on the normalized amplitude scale and is less sensitive to an isolated peak. Consecutive frame centres with RMS at least 0.05 are grouped into candidate intervals; boundaries are frame-centre approximations rather than exact physical note boundaries.
+
+\projectfigure{../lab1-3/lab3/W4A_Figures/w4a_detection.png}{Current sitelle waveform and its peak, RMS and short-time energy. Orange regions are the RMS-threshold detections.}
+
+For the current sitelle figure the detector highlights ten prominent events. The earlier course notes reported 16 segments for the 11.459~s recording, using the same nominal threshold. The threshold was selected by visual inspection, not by a general optimization study. Background level, gain, distance and interfering sounds can cause missed detections or false positives; activity alone does not demonstrate that a bird is singing.
+
+\subsection{W4-B: pitch and rhythm by autocorrelation}
+Autocorrelation measures similarity between a signal and a delayed version of itself. A periodic waveform can produce a peak at its period $T_0$, giving an estimated pitch $f_0=1/T_0$. The implementation searches above 500~Hz, requires a sufficiently strong local peak and refines its lag by interpolation. To study repetition of notes rather than individual waveform cycles, it smooths the absolute-amplitude envelope and searches its autocorrelation for periods between 0.2 and 1.5~s.
+
+\projectfigure{../lab1-3/lab3/W4B_Figures/result_autocorr.png}{Example autocorrelations for the current sitelle recording: pitch for the selected 7.0--7.3~s interval and rhythm for two selected sequences. A sequence without a qualifying peak has no rhythm estimate.}
+\projectfigure{../lab1-3/lab3/W4B_Figures/study_pitch.png}{Pitch study: effect of selected segment length and simulated noise on this particular recording and reference estimate.}
+\projectfigure{../lab1-3/lab3/W4B_Figures/study_rhythm.png}{Rhythm study: envelope smoothing, mean removal and autocorrelation normalization for the selected sequence.}
+
+The plotted pitch example gives approximately 3,197~Hz and the plotted sequence C gives a period of about 0.552~s. The plot for sequence B has no qualifying rhythm peak. Short windows, changing pitch, multiple sources and noise can alter the result or prevent a reliable estimate. The noise study uses simulated noise and a specific reference estimate; it is not a general accuracy evaluation.
+
+\subsection{W4-C: detection in a spectrogram}
+The spectrogram detector is a separate, band-specific method. After mono conversion and DC removal it uses a 1,024-sample Hann window, a 1,024-point FFT and 75\% overlap. At 44,100~Hz these correspond to 23.2~ms windows, 5.8~ms hops and 43.1~Hz bin spacing. For each bin between 350 and 650~Hz, the median level over time estimates its background. A frame is active if at least three bins are both 8~dB above their respective medians and above $-90$~dB. Gaps of up to approximately 80~ms are merged and events shorter than approximately 40~ms are discarded.
+
+This band was chosen for the visible low-frequency call in \texttt{mystère5.wav}; it is not a universal birdsong band. Running the existing detector on that 47.390~s file yields 18 candidate segments overall. Thirteen form the main group from 4.258 to 12.135~s, with individual durations of approximately 0.18--0.67~s and dominant in-band frequencies around 431--560~Hz. Five shorter candidates occur later. Listening notes suggest a pigeon for the main call, but the code does not identify a species, and the later candidates have not been independently validated.
+
+\projectfigure{graphs/w4c_detection.png}{Detection in the separate mystery recording. Red spans indicate candidate events, including later short candidates. The lower panel shows the number of active frequency bins before segment post-processing.}
+
+Parameter studies on this recording compare window lengths of 512, 1,024 and 2,048 samples; FFT lengths of 512, 1,024 and 2,048 at fixed 512-sample windows; 0, 50 and 75\% overlap; and rectangular, Hann, Hamming and Blackman windows. Longer windows narrow the frequency-bin spacing at the cost of temporal precision. Zero-padding interpolates the spectrum without increasing true resolving power. Overlap adds time samples. Tapered windows reduce leakage, while Blackman generally broadens peaks more than Hann.
+
+\projectfigure[0.4\textheight]{graphs/w4c_window_length.png}{Mystery recording: effect of window length on the spectrogram.}
+\projectfigure[0.4\textheight]{graphs/w4c_fft_length.png}{Mystery recording: effect of FFT length with a fixed 512-sample window.}
+\projectfigure[0.4\textheight]{graphs/w4c_overlap.png}{Mystery recording: effect of overlap at fixed window length.}
+\projectfigure[0.4\textheight]{graphs/w4c_window_type.png}{Mystery recording: effect of the window function.}
+
+The same fixed low-frequency band produces no candidates in the saved sitelle detection figure despite visible calls near 3~kHz. This illustrates the limitation of a band tuned to one recording: frequency selection and thresholds need adaptation and validation for other songs.

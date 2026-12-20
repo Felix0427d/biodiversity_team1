@@ -1,9 +1,3 @@
-"""
-comparaison.py - Comparaison de deux signaux audio (chants d'oiseaux)
-Reutilise la logique de W3A, W4A (detection RMS), W4B (autocorrelation f0/rythme)
-et W4C (analyse spectrale STFT), avec mesure et affichage gaussien des variances.
-"""
-
 import argparse
 import sys
 from pathlib import Path
@@ -11,11 +5,11 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-# Racine du projet = dossier biodiversity_team1 (contient lab1, lab2, lab3)
 DIR = Path(__file__).resolve().parent
 ROOT_DIR = DIR.parent
-if str(ROOT_DIR) not in sys.path:
-    sys.path.insert(0, str(ROOT_DIR))
+LABS_DIR = ROOT_DIR / "lab1-3"
+if str(LABS_DIR) not in sys.path:
+    sys.path.insert(0, str(LABS_DIR))
 
 from lab2.W3A import read_mono, wav_path
 

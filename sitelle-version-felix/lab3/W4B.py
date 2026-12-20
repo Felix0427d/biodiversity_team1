@@ -4,13 +4,9 @@ from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
 
-# W3A.py is in lab2: add the project root (the folder containing lab1, lab2, ...)
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from lab2.W3A import read_mono, wav_path
 
-# ----------------------------------------------------------------------------
-# Chosen parameters (section 3)
-# ----------------------------------------------------------------------------
 NOTE_SEGMENT = (7.0, 7.3)    # long, stable note -> pitch
 SEQ_B = (4.4, 6.6)           # short notes -> rhythm
 SEQ_C = (6.9, 10.4)          # long notes -> rhythm

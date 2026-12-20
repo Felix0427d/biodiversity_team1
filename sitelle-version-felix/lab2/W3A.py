@@ -1,17 +1,4 @@
 
-"""
-W3A - Time-domain representation of a WAV file (amplitude vs time)
-
-Reuses the decode() function from lab1/wav_info.py (sessions 1 and 2).
-
-Steps:
-    1. Read the WAV file using wave and decode the bytes using decode()
-    2. Convert the audio signal to mono (average of the channels, same approach as in S1)
-    3. Normalize the amplitude between -1 and 1
-    4. Build the real-time axis: t = n / Fs
-    5. Plot and save the graph
-"""
-
 import sys
 import wave
 from pathlib import Path
@@ -19,7 +6,6 @@ from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
 
-# Allows importing lab1/wav_info.py even when running this script directly
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from lab1.wav_info import decode
 
@@ -44,7 +30,7 @@ def read_mono(path):
     return samples / full_scale, params.framerate, params.sampwidth * 8, params.nchannels
 
 
-def plot_waveform(path, out_png="lab2/waveform.png"):
+def plot_waveform(path, out_png=Path(__file__).resolve().parent / "waveform.png"):
     x, fs, bits, n_channels = read_mono(path)
 
     # Real-time axis: the time of sample n is n / Fs

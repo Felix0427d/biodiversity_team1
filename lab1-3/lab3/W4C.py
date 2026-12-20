@@ -1,10 +1,3 @@
-"""
-W4C - Bird activity detection from a spectrogram.
-
-Creates parameter-comparison plots for the STFT, then detects spectro-temporal
-activity relative to the median spectrum in each frequency bin.
-"""
-
 import argparse
 import math
 import sys
@@ -27,7 +20,6 @@ N_FFT = 1024
 OVERLAP = 0.75
 WINDOW = "hann"
 
-# The annotated call in mystère5.wav is concentrated around 350-650 Hz.
 BAND_MIN_HZ = 350.0
 BAND_MAX_HZ = 650.0
 EXCESS_DB = 8.0

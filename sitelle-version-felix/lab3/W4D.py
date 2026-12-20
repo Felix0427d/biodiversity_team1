@@ -1,19 +1,3 @@
-"""
-W4D - Score d'autocorrelation et score de correlation des evenements de 'sitelle torchepot'
-par rapport aux evenements de 'sitelle_03'.
-
-N'utilise que les fonctions des codes de base (inchanges) :
-  - lab3/W4A.py : sliding_frames, compute_features, detect_segments  (detection par seuil RMS)
-  - lab3/W4B.py : estimate_f0, peak_height, estimate_rhythm          (autocorrelation)
-  - lab2/W3B.py : compute_spectrum                                   (spectre d'un evenement)
-
-Pour chaque evenement detecte dans sitelle torchepot :
-  - autocorr_score : hauteur du 1er pic d'autocorrelation (W4B) -> 1 = signal tres periodique
-  - f0             : hauteur du son deduite de ce pic
-  - corr_score     : meilleure correlation (Pearson) entre le SPECTRE (dB, W3B) de l'evenement
-                     et le spectre de chaque evenement de sitelle_03 -> -1..1
-"""
-
 import csv
 import sys
 from pathlib import Path

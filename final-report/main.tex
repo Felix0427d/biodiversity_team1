@@ -1,0 +1,41 @@
+\documentclass{rapport}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+
+\newcommand{\projectfigure}[3][0.63\textheight]{%
+  \begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth,height=#1,keepaspectratio]{#2}
+    \caption{#3}
+  \end{figure}
+}
+
+\begin{document}
+\logo{logos/logo (1).jpg}
+\uni{\textbf{Ecam Brussels Engineering School}}
+\ttitle{Biodiversity Monitoring Project}
+\subject{Birdsong detection and comparison}
+\professor{François \textsc{Defrance}}
+\students{Dorian \textsc{Manuel}\\Chaimae \textsc{Ajnain}\\Félix de \textsc{Crouy Chanel}}
+
+\buildmargins
+\pagenumbering{gobble}
+\buildcover
+\pagenumbering{arabic}
+\toc
+
+\section{Introduction}
+\input{1-Introduction}
+\section{Project definition and initial inspection}
+\input{2-Application one}
+\section{Time and frequency analysis}
+\input{3-Application two}
+\section{Detection and autocorrelation}
+\input{5-Application three}
+\section{Comparison approaches}
+\input{6-Application four}
+\section{Conclusion}
+\input{4-Conclusion}
+\end{document}

@@ -1,25 +1,3 @@
-"""
-W4E - Comparaison de 'sitelle torchepot' avec tous les autres chants.
-
-Deux scores sur 1 sont calcules par rapport a la sitelle torchepot (valeurs negatives ramenees a 0).
-
-  1. SCORE SPECTRE : correlation de Pearson entre les spectres (dB, W3B) de l'evenement de plus
-     haute amplitude de chaque chant (detection RMS de W4A, via W4D).
-
-  2. SCORE MOTIFS TEMPORELS : a quel point les chants se ressemblent DANS LE TEMPS.
-       - motif  : ressemblance locale des enveloppes d'amplitude des deux chants. Le chant de
-                  reference est decoupe en fenetres de 3 s (les plus riches en son) ; chaque fenetre est
-                  cherchee dans l'autre chant (correlation croisee normalisee, toutes positions).
-                  Score = moyenne des meilleures correlations : eleve si les memes successions de
-                  cris et de silences se retrouvent, quel que soit l'endroit du chant.
-       - rythme : similarite des autocorrelations de l'enveloppe (W4B) sur des retards de 0.2 a
-                  1.5 s : correlation de Pearson (tolerance de 0.05 s sur les pics) x rapport des
-                  forces de periodicite -> compare la cadence (espacement et regularite des cris).
-     Score motifs = moyenne de ces deux sous-scores.
-
-La moyenne finale entre score spectre et score motifs se fera ensuite.
-"""
-
 import csv
 from pathlib import Path
 

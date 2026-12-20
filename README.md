@@ -1,17 +1,12 @@
 # Biodiversity Monitoring Project
 
-## Sources and References
+The shared lab scripts and their figures are in `lab1-3/lab1`, `lab1-3/lab2`
+and `lab1-3/lab3`. From the project root, for example:
 
-The following resources were used as references to understand how WAV audio files work and to develop our audio processing code.
+```powershell
+python lab1-3\lab2\W3A.py
+python sitelle-version-Dorian\comparaison.py --help
+```
 
-- **Mgeier – Python Audio: Audio files with wave**  
-  https://nbviewer.org/github/mgeier/python-audio/blob/master/audio-files/audio-files-with-wave.ipynb  
-  This resource helped us understand how to read and manipulate WAV files using Python's `wave` module.
-
-- **Warren Weckesser – wavio**  
-  https://github.com/WarrenWeckesser/wavio  
-  This project served as a reference for handling audio data with NumPy, particularly for reading and writing WAV samples with different bit depths.
-
-- **Official Python Documentation – wave**  
-  https://docs.python.org/3/library/wave.html  
-  This documentation helped us understand and use the functions for reading and writing WAV files, as well as retrieving their properties (sample rate, number of channels, number of frames and sample width).
+The W3 scripts save their figures alongside the scripts in `lab1-3/lab2`.
+The report is in `final-report`; compile `main.tex` from that directory.
