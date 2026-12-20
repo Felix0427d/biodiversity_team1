@@ -6,13 +6,15 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-if str(ROOT_DIR) not in sys.path:
-    sys.path.insert(0, str(ROOT_DIR))
+for directory in (ROOT_DIR.parent / "lab1-3", ROOT_DIR):
+    if str(directory) not in sys.path:
+        sys.path.insert(0, str(directory))
 
 FIG_DIR = Path(__file__).resolve().parent / "W4A_Figures"
 FIG_DIR.mkdir(exist_ok=True)
 
 from lab2.W3A import read_mono, wav_path
+from filtering import preprocess_signal
 
 # Frame duration in milliseconds, overlap ratio (0 to 1), and RMS detection threshold
 WIN_MS = 30.0
@@ -116,6 +118,5 @@ if __name__ == "__main__":
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else wav_path
     x, fs, _, _ = read_mono(path)
 
-    # Remove DC offset before frame analysis
-    x = x - np.mean(x)
+    x = preprocess_signal(x, fs)
     plot_detection(x, fs)

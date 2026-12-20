@@ -12,7 +12,7 @@ for p in (ROOT_DIR, ROOT_DIR / "lab2"):
 
 from lab2.W3A import read_mono
 from W3B import compute_spectrum
-from W4A import sliding_frames, compute_features, detect_segments, THRESHOLD
+from W4A import sliding_frames, compute_features, detect_segments, preprocess_signal, THRESHOLD
 from W4B import estimate_f0, peak_height, estimate_rhythm, UPSAMPLE
 
 TARGET = ROOT_DIR / "Bird songs" / "sitelle torchepot.wav"
@@ -26,10 +26,12 @@ GRID_STEP = 20.0          # pas de la grille de frequences commune (Hz)
 def detect_events(path):
     """Evenements = segments dont le RMS (trames de 30 ms) depasse THRESHOLD (W4A)."""
     x, fs, _, _ = read_mono(path)
-    x = x - np.mean(x)
+    x = preprocess_signal(x, fs)
     frames, times = sliding_frames(x, fs)
     _, rms, _ = compute_features(frames)
     segments = detect_segments(times, rms, THRESHOLD)
+    if not segments:
+        raise ValueError(f"No events detected in {path} after band-pass filtering")
     return x, fs, segments
 
 

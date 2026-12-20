@@ -12,6 +12,7 @@ if str(LABS_DIR) not in sys.path:
     sys.path.insert(0, str(LABS_DIR))
 
 from lab2.W3A import read_mono, wav_path
+from filtering import LOW_HZ, HIGH_HZ, preprocess_signal
 
 FIG_DIR = Path(__file__).resolve().parent / "Compare_Figures"
 FIG_DIR.mkdir(exist_ok=True)
@@ -164,7 +165,7 @@ def analyze_spectrum_active(x, fs, segments):
     mean_db = 20 * np.log10(mean_amp + EPS)
 
     # Variance spectrale (etalement autour du centroide spectral, en Hz^2)
-    valid = freqs >= F_MIN
+    valid = (freqs >= max(F_MIN, LOW_HZ)) & (freqs <= HIGH_HZ)
     power_band = (mean_amp[valid]) ** 2
     freqs_band = freqs[valid]
     total_power = np.sum(power_band)
@@ -200,12 +201,14 @@ def extract_audio_profile(path, target_fs=None):
         raise FileNotFoundError(f"Fichier audio introuvable : {path}")
 
     x, fs, _, _ = read_mono(path)
-    x = x - np.mean(x)
+    x = preprocess_signal(x, fs)
     if target_fs is not None:
         x, fs = resample_if_needed(x, fs, target_fs)
 
     # W4A : segments actifs et statistiques de duree
     segments, times, rms = detect_segments_rms(x, fs)
+    if not segments:
+        raise ValueError(f"Aucun evenement detecte apres filtrage : {path}")
     durations = [e - s for s, e in segments]
     mean_dur = float(np.mean(durations)) if durations else 0.0
 
@@ -257,8 +260,9 @@ def compute_similarity(ref, cmp):
     scores = {}
 
     # 1. Correspondance spectrale (W4C)
-    s1 = ref["spec_db"] - np.mean(ref["spec_db"])
-    s2 = cmp["spec_db"] - np.mean(cmp["spec_db"])
+    band = (ref["freqs"] >= LOW_HZ) & (ref["freqs"] <= HIGH_HZ)
+    s1 = ref["spec_db"][band] - np.mean(ref["spec_db"][band])
+    s2 = cmp["spec_db"][band] - np.mean(cmp["spec_db"][band])
     denom = np.linalg.norm(s1) * np.linalg.norm(s2)
     corr_spec = float(np.dot(s1, s2) / denom) if denom > 0 else 0.0
     scores["Spectre (W4C)"] = max(0.0, corr_spec) * 100.0
